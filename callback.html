@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
   <title>Google 登入中</title>
   <!--
     共用 Google 登入接收頁 v4.28（放在 GitHub Pages，上傳時檔名維持 callback.html）
@@ -61,31 +61,51 @@
     v4.40：新增系統「doc-mgmt 欣食旅 文書管理系統」正式版與「doc-mgmt-dev」預覽版(網域版網址、原視窗來源；其餘系統設定不變)
     v4.41：新增系統「welfare 欣食旅 職工福利管理」正式版與「welfare-dev」預覽版(網域版網址、原視窗來源；其餘系統設定不變)
     v4.42：新增系統「pos-voucher 欣食旅 POS日報轉傳票」正式版與「pos-voucher-dev」預覽版(網域版網址、原視窗來源；其餘系統設定不變)
+    v4.43：版面統一為各系統登入畫面（登入模組前端 v1.5.0）：頂端品牌色線、gonna 標誌、系統名稱、內框顯示驗證狀態；
+           狀態圖示改為 ✓ ! ✕ 標示；顏色依淺色／深色模式；CSP 加 img-src data:（只允許本頁內嵌標誌）。登入流程與 SYSTEMS 不變。
     ★ 新增系統時只要在 SYSTEMS 加一行；本頁不含任何密碼或金鑰。
   -->
   <style>
-    body { margin: 0; font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; background: #f4f6f8; color: #263238; }
-    .box { max-width: 420px; margin: 15vh auto 0; background: #fff; border: 1px solid #d0d7de; border-radius: 12px; padding: 28px 24px; text-align: center; }
-    .icon { font-size: 44px; line-height: 1.2; }
-    .sys { display: inline-block; font-size: 0.8rem; color: #1565c0; background: #e3f2fd; border-radius: 999px; padding: 2px 10px; margin-bottom: 6px; }
-    h2 { margin: 8px 0; font-size: 1.2rem; }
-    p { color: #455a64; line-height: 1.7; white-space: pre-line; }
-    .ok { color: #2e7d32; } .err { color: #c62828; }
-    .note { font-size: 0.78rem; color: #90a4ae; margin-top: 10px; }
-    .btns { margin-top: 14px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-    a.btn { border: 0; background: #1976d2; color: #fff; border-radius: 8px; padding: 10px 20px; font-size: 15px; text-decoration: none; display: inline-block; }
-    .spin { display: inline-block; width: 28px; height: 28px; border: 3px solid #90caf9; border-top-color: #1565c0; border-radius: 50%; animation: s .8s linear infinite; }
-    @keyframes s { to { transform: rotate(360deg); } }
+    :root{color-scheme:light;--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#3a3936;--muted:#55534e;--border:rgba(11,11,11,.10);
+      --accent:#2470cc;--accent-fill:#2470cc;--accent-ink:#ffffff;--good:#0ca30c;--good-ink:#006300;--warn:#fab219;--crit:#d03b3b;--crit-ink:#d03b3b;
+      --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.05);--brand:#f42435}
+    @media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--ink-2:#c3c2b7;--muted:#9a9890;
+      --border:rgba(255,255,255,.10);--accent:#3987e5;--accent-fill:#2a70c8;--good-ink:#0ca30c;--crit-ink:#e46262;--shadow:none}}
+    *{box-sizing:border-box}
+    html{font-size:clamp(1rem,calc(.75rem + .25vw),1.15rem)}
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--page);color:var(--ink);
+      border-top:3px solid var(--brand);font:.9375rem/1.5 system-ui,-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif}
+    .box{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px 20px;box-shadow:var(--shadow)}
+    .logo{height:26px;width:auto;display:block}
+    h1{font-size:1.0625rem;font-weight:700;margin:10px 0 2px}
+    .opt{border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:12px}
+    .head{display:flex;align-items:center;gap:8px}
+    h2{margin:0;font-size:1rem;font-weight:700}
+    .ok{color:var(--good-ink)} .err{color:var(--crit-ink)}
+    p{margin:6px 0 0;color:var(--ink-2);line-height:1.7;white-space:pre-line}
+    .note{font-size:.8125rem;color:var(--muted);margin-top:10px}
+    .note a{color:var(--accent)}
+    .btns{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+    a.btn{border:1px solid var(--accent-fill);background:var(--accent-fill);color:var(--accent-ink);border-radius:8px;padding:6px 12px;min-height:38px;
+      display:flex;align-items:center;justify-content:center;width:100%;text-decoration:none;font-size:.9375rem}
+    .icon{width:20px;height:20px;flex:none;display:inline-flex;align-items:center;justify-content:center}
+    .mark{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.6875rem;font-weight:700;color:#fff}
+    .mark.ok{background:var(--good)} .mark.err{background:var(--crit)} .mark.info{background:var(--accent-fill)}
+    .spin{display:inline-block;width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:s .8s linear infinite}
+    @media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
+    @keyframes s{to{transform:rotate(360deg)}}
   </style>
 </head>
 <body>
   <div class="box">
-    <div class="sys" id="sys" style="display:none;"></div>
-    <div class="icon" id="icon"><span class="spin"></span></div>
-    <h2 id="title">登入驗證中...</h2>
-    <p id="msg">請稍候，正在確認您的 Google 帳號。</p>
-    <div class="btns" id="btns" style="display:none;">
-      <a class="btn" id="btnClose" href="#">關閉此分頁</a>
+    <img class="logo" alt="gonna" src="data:image/png;base64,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">
+    <h1 id="sys">欣食旅 系統登入</h1>
+    <div class="opt">
+      <div class="head"><span class="icon" id="icon"><span class="spin"></span></span><h2 id="title">登入驗證中…</h2></div>
+      <p id="msg">請稍候，正在確認您的 Google 帳號。</p>
+      <div class="btns" id="btns" style="display:none;">
+        <a class="btn" id="btnClose" href="#">關閉此分頁</a>
+      </div>
     </div>
     <div class="note" id="note" style="display:none;">若原本的系統分頁已關閉，<a id="btnBack" href="#">點此重新開啟系統</a>。</div>
   </div>
@@ -294,8 +314,13 @@
     const CLOSE_DELAY_MS = 800;
     const $ = id => document.getElementById(id);
 
+    /** [v4.43] 狀態標示：✓ 成功、! 未完成、i 說明（不只靠顏色） */
+    function mark(kind) {
+      const m = { ok: '✓', err: '!', info: 'i' }[kind] || '!';
+      $('icon').innerHTML = '<span class="mark ' + kind + '" aria-hidden="true">' + m + '</span>';
+    }
     function show(ok, title, msg) {
-      $('icon').textContent = ok ? '✅' : '⚠️';
+      mark(ok ? 'ok' : 'err');
       $('title').textContent = title;
       $('title').className = ok ? 'ok' : 'err';
       $('msg').textContent = msg;
@@ -370,9 +395,9 @@
         show(false, '無法識別的系統', '此登入請求的系統代碼未登記，請聯絡系統管理者。');
         return;
       }
-      $('sys').textContent = target.name;
-      $('sys').style.display = 'inline-block';
-      document.title = target.name + ' - 登入中';
+      const dispName = /^欣食旅/.test(target.name) ? target.name : '欣食旅 ' + target.name; // [v4.43] 與各系統名稱寫法一致
+      $('sys').textContent = dispName;
+      document.title = dispName + ' - 登入中';
       $('btnBack').href = target.url;
 
       const body = JSON.stringify({ code: code, state: state, error: error });
@@ -410,7 +435,7 @@
         try {
           await fetch(target.url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, credentials: 'omit' });
           show(false, '已送出驗證', '連線不穩定，已改用備援方式送出。\n請切回原本的系統分頁確認是否已登入；若仍未登入，請重新按「使用 Google 帳號登入」。'); // [v4.24 R5]
-          $('icon').textContent = 'ℹ️';
+          mark('info');
           finish(target, false);
         } catch (e2) {
           show(false, '連線失敗', '無法連線到系統，請檢查網路後回到系統重新登入。');
