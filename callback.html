@@ -63,6 +63,7 @@
     v4.42：新增系統「pos-voucher 欣食旅 POS日報轉傳票」正式版與「pos-voucher-dev」預覽版(網域版網址、原視窗來源；其餘系統設定不變)
     v4.43：版面統一為各系統登入畫面（登入模組前端 v1.5.0）：頂端品牌色線、gonna 標誌、系統名稱、內框顯示驗證狀態；
            狀態圖示改為 ✓ ! ✕ 標示；顏色依淺色／深色模式；CSP 加 img-src data:（只允許本頁內嵌標誌）。登入流程與 SYSTEMS 不變。
+    v4.44：新增系統「deposit 欣食旅 門市訂金查詢」正式版與「deposit-dev」預覽版(網域版網址、原視窗來源；其餘系統設定不變)
     ★ 新增系統時只要在 SYSTEMS 加一行；本頁不含任何密碼或金鑰。
   -->
   <style>
@@ -189,6 +190,16 @@
         origin: 'https://n-vh2c4ois5gikonxe7b6zu7vyqljm7k2qbo72jhq-0lu-script.googleusercontent.com',
         name: '欣食旅 文書管理系統',
         url: 'https://script.google.com/a/macros/gonna.online/s/AKfycby7TN2Bk9UiLXZ8C3nDUGpnr2D0AfzxEyBssyFz7y9cgvKlsEu4OUPMKBtWs3QlFeU9JA/exec'
+      },
+      'deposit-dev': { // [v4.44] 財務 - 銀行匯款查詢系統(門市) 門市訂金查詢 預覽版
+        origin: 'https://n-skuybn4uxkx4fdtfvgbgfltwx6o4j65ficdy6ci-0lu-script.googleusercontent.com',
+        name: '欣食旅 門市訂金查詢（預覽版）',
+        url: 'https://script.google.com/a/macros/gonna.online/s/AKfycbxfa1E_QUvzLpIT1TiDfNXs2q7RVLRKbQ3HbjD0LAh7ULxAu8srjsRvH8gjHZMn_gg/exec'
+      },
+      'deposit': { // [v4.44] 財務 - 銀行匯款查詢系統(門市) 門市訂金查詢 正式版(同一專案，原視窗來源與預覽版相同)
+        origin: 'https://n-skuybn4uxkx4fdtfvgbgfltwx6o4j65ficdy6ci-0lu-script.googleusercontent.com',
+        name: '欣食旅 門市訂金查詢',
+        url: 'https://script.google.com/a/macros/gonna.online/s/AKfycbzQbNCfk_9xWtpKUcBmGzAZB-IboOCNVp2JX0nG4Qe--ZiOUHefShrmfm6JXJi5ykRV/exec'
       },
       'welfare-dev': { // [v4.41] 人資 - 福委會 職工福利管理 預覽版
         origin: 'https://n-o24m2zne2gnvzq3rr7p4ksl2c2o4j65ficdy6ci-0lu-script.googleusercontent.com',
