@@ -64,6 +64,7 @@
     v4.43：版面統一為各系統登入畫面（登入模組前端 v1.5.0）：頂端品牌色線、gonna 標誌、系統名稱、內框顯示驗證狀態；
            狀態圖示改為 ✓ ! ✕ 標示；顏色依淺色／深色模式；CSP 加 img-src data:（只允許本頁內嵌標誌）。登入流程與 SYSTEMS 不變。
     v4.44：新增系統「deposit 欣食旅 門市訂金查詢」正式版與「deposit-dev」預覽版(網域版網址、原視窗來源；其餘系統設定不變)
+    v4.45：新增系統「voc 欣食旅 顧客之聲」正式版與「voc-dev」預覽版(網域版網址、原視窗來源；其餘系統設定不變)
     ★ 新增系統時只要在 SYSTEMS 加一行；本頁不含任何密碼或金鑰。
   -->
   <style>
@@ -220,6 +221,16 @@
         origin: 'https://n-kzx7wna2tsra7mxjzdbmocbbcljm7k2qbo72jhq-0lu-script.googleusercontent.com',
         name: '欣食旅 POS日報轉傳票',
         url: 'https://script.google.com/a/macros/gonna.online/s/AKfycbwIWlXZRVqvp84b5uSNxtOBN6FlNEo6Q2Ke307cjPY6UBrEwoRb7WY59PE5sELu8TmMFQ/exec'
+      },
+      'voc-dev': { // [v4.45] 行銷 - 整合顧客回饋來源 顧客之聲 預覽版
+        origin: 'https://n-rdjetiulmsjy34p6f7kzmxwx2xjm7k2qbo72jhq-0lu-script.googleusercontent.com',
+        name: '欣食旅 顧客之聲（預覽版）',
+        url: 'https://script.google.com/a/macros/gonna.online/s/AKfycbzSOKDSk6uTtJjnMVQ0gDiJdwqlorPv47mU3_XWDy8e2CImuKw0tR29be-bhJibmDoGlw/exec'
+      },
+      'voc': { // [v4.45] 行銷 - 整合顧客回饋來源 顧客之聲 正式版(同一專案，原視窗來源與預覽版相同)
+        origin: 'https://n-rdjetiulmsjy34p6f7kzmxwx2xjm7k2qbo72jhq-0lu-script.googleusercontent.com',
+        name: '欣食旅 顧客之聲',
+        url: 'https://script.google.com/a/macros/gonna.online/s/AKfycbxu04PCzqwI_xGUHYj-jk6bpteeJSlaZ2x5xpyjiWOAPTeeCfDr7n-CjEekG02PPXsZtg/exec'
       },
       incoming: { // [v4.6][v4.19][v4.25 origin]
         origin: 'https://n-dq7na6tkqmye77lvtnnomznn5co4j65ficdy6ci-0lu-script.googleusercontent.com',
