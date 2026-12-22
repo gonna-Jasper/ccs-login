@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>欣食旅 系統登入</title>
+  <!-- 登入中繼頁 v1.0：把登入請求交給 Google。這台瀏覽器登入過時，帶上上次的帳號請 Google 直接通過；本頁不含任何系統網址、密碼或金鑰。 -->
+  <style>
+    :root{color-scheme:light;--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#3a3936;--border:rgba(11,11,11,.10);--accent:#2470cc;--crit-ink:#d03b3b;--brand:#f42435}
+    @media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--ink-2:#c3c2b7;--border:rgba(255,255,255,.10);--accent:#3987e5;--crit-ink:#e46262}}
+    *{box-sizing:border-box}
+    html{font-size:clamp(1rem,calc(.75rem + .25vw),1.15rem)}
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--page);color:var(--ink);
+      border-top:3px solid var(--brand);font:.9375rem/1.5 system-ui,-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif}
+    .box{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px 20px}
+    h1{font-size:1.0625rem;font-weight:700;margin:0 0 8px}
+    p{margin:6px 0 0;color:var(--ink-2);line-height:1.7}
+    .err{color:var(--crit-ink);font-weight:700}
+    .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-right:6px}
+    @media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
+    @keyframes s{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>欣食旅 系統登入</h1>
+    <p id="msg"><span class="spin"></span>正在前往 Google 登入…</p>
+  </div>
+  <script>
+    (function () {
+      var CLIENT_ID = '990560198562-ec1kh3v3390oml2pm0me84vbm6avs3b7.apps.googleusercontent.com';
+      var CALLBACK = 'https://login.gonna.online/callback.html';
+      var HINT_KEY = 'gl_hint';
+      function fail(text) {
+        var m = document.getElementById('msg');
+        m.className = 'err';
+        m.textContent = text;
+      }
+      var h = new URLSearchParams(location.hash.replace(/^#/, ''));
+      var state = h.get('s') || '';
+      var interactive = h.get('i') === '1';
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      /* 登入請求格式：系統代碼.登入請求.部署ID.頁面來源代碼（內容由接收頁以指紋清單驗證） */
+      if (!/^[a-z0-9-]{2,20}\.[a-f0-9]{64}\.[A-Za-z0-9_-]{20,120}\.[a-z0-9]{10,80}$/.test(state)) {
+        fail('無效的登入請求，請回到系統頁面重新整理後再登入。');
+        return;
+      }
+      var hint = '';
+      try { hint = String(localStorage.getItem(HINT_KEY) || ''); } catch (e) { hint = ''; }
+      if (hint.length > 254 || !/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(hint)) hint = '';
+      var q = {
+        client_id: CLIENT_ID,
+        redirect_uri: CALLBACK,
+        response_type: 'code',
+        scope: 'openid email profile',
+        state: state,
+        access_type: 'online'
+      };
+      if (!interactive && hint) { q.prompt = 'none'; q.login_hint = hint; } /* 上次的帳號仍登入 Google 時直接通過；不行時接收頁會改用帳號選擇畫面 */
+      else q.prompt = 'select_account';
+      var url = 'https://accounts.google.com/o/oauth2/v2/auth?' + Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&');
+      location.replace(url);
+    })();
+  </script>
+</body>
+</html>

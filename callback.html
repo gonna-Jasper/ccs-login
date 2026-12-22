@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
+  <title>Google 登入中</title>
+  <!-- 共用 Google 登入接收頁 v5.1：登入請求以指紋清單驗證後轉交，本頁不含系統網址、密碼或金鑰。 -->
+  <style>
+    :root{color-scheme:light;--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#3a3936;--muted:#55534e;--border:rgba(11,11,11,.10);
+      --accent:#2470cc;--accent-fill:#2470cc;--accent-ink:#ffffff;--good:#0ca30c;--good-ink:#006300;--warn:#fab219;--crit:#d03b3b;--crit-ink:#d03b3b;
+      --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.05);--brand:#f42435}
+    @media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--ink-2:#c3c2b7;--muted:#9a9890;
+      --border:rgba(255,255,255,.10);--accent:#3987e5;--accent-fill:#2a70c8;--good-ink:#0ca30c;--crit-ink:#e46262;--shadow:none}}
+    *{box-sizing:border-box}
+    html{font-size:clamp(1rem,calc(.75rem + .25vw),1.15rem)}
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--page);color:var(--ink);
+      border-top:3px solid var(--brand);font:.9375rem/1.5 system-ui,-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif}
+    .box{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px 20px;box-shadow:var(--shadow)}
+    .logo{height:26px;width:auto;display:block}
+    h1{font-size:1.0625rem;font-weight:700;margin:10px 0 2px}
+    .opt{border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:12px}
+    .head{display:flex;align-items:center;gap:8px}
+    h2{margin:0;font-size:1rem;font-weight:700}
+    .ok{color:var(--good-ink)} .err{color:var(--crit-ink)}
+    p{margin:6px 0 0;color:var(--ink-2);line-height:1.7;white-space:pre-line}
+    .note{font-size:.8125rem;color:var(--muted);margin-top:10px}
+    .note a{color:var(--accent)}
+    .btns{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+    a.btn{border:1px solid var(--accent-fill);background:var(--accent-fill);color:var(--accent-ink);border-radius:8px;padding:6px 12px;min-height:38px;
+      display:flex;align-items:center;justify-content:center;width:100%;text-decoration:none;font-size:.9375rem}
+    .icon{width:20px;height:20px;flex:none;display:inline-flex;align-items:center;justify-content:center}
+    .mark{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.6875rem;font-weight:700;color:#fff}
+    .mark.ok{background:var(--good)} .mark.err{background:var(--crit)} .mark.info{background:var(--accent-fill)}
+    .spin{display:inline-block;width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:s .8s linear infinite}
+    @media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
+    @keyframes s{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <img class="logo" alt="gonna" src="data:image/png;base64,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">
+    <h1 id="sys">欣食旅 系統登入</h1>
+    <div class="opt">
+      <div class="head"><span class="icon" id="icon"><span class="spin"></span></span><h2 id="title">登入驗證中…</h2></div>
+      <p id="msg">請稍候，正在確認您的 Google 帳號。</p>
+      <div class="btns" id="btns" style="display:none;">
+        <a class="btn" id="btnClose" href="#">關閉此分頁</a>
+      </div>
+    </div>
+    <div class="note" id="note" style="display:none;">若原本的系統分頁已關閉，<a id="btnBack" href="#">點此重新開啟系統</a>。</div>
+  </div>
+  <script>
+    /* =====================================================================
+     * 系統指紋清單：每一筆是「部署 ID|頁面來源代碼」的 SHA-256。
+     * 登入請求(state)為「系統代碼.登入請求.部署ID.頁面來源代碼」，算出的指紋在清單內才轉交。
+     * 本頁不含任何系統網址、名稱、密碼或金鑰。新增系統時加一筆指紋(產生方式見登入模組說明)。
+     * ===================================================================== */
+    const ALLOW = [
+      '00bd68c158bfe6c6f2a414cf573e34374b355658a01bb7b950569562b8988aea',
+      '0274241daf24c6430bc0dab9beb5dbf52b81a49841d61eb23f49f61f0ae615f9',
+      '02ff26453994aecacf82a7527ec95fa9280f8fd281dc487bb6c641cf7e81ded8',
+      '087e91af9ad11960982aef13247581abcb52d004ab4b18651ed22ba458c514f8',
+      '10969ce304e7005a8147862725a4d300f5cd7ab2d7deb82e40e8ba844f05f1ff',
+      '16ebb614bf5a2dd7713eb85d22d7126c6f11ccbca5ad57061249f8cb52df7b02',
+      '1784aef52dce1b60273c152e264560ad8027aebeb9d1b0eee5da7f2704229abb',
+      '1873498ccb09fafb87eb9f8fdba3839e5cd1540b4ce07d0d25e7067790c06947',
+      '19c5a76fded5090ceb7bb7e5c9b5060c9678a653d88b4caa7adf1b54a5e3745c',
+      '209acfdd71b43360e9a1059cbc088c1b1e2c07c5c61bbe99d8486b9060ea17ce',
+      '251ac05db7e14dcd99c852fc24326f24c396d43b6131fd33d01129a74552aa0b',
+      '38a9ffae46217e258c7e1a6c4b4a0b12cca4b1c938f74b5a943f2ff69efb57e8',
+      '3b19f10c9c0e051e60f100fb8b2842c7645b0978ccecef311b2299d35757effa',
+      '3b6d30a8c9862b34fa91d476c8036681bfbc36ee1cc2704916fe0a061e6a00d7',
+      '3eb17cebd0c09614ff30eef47e165aa8318a3271dd32778d79f5fb909e5df7c6',
+      '410c8fa501f5989ca0e87a0269e460ad971b8138ccaaad45d8ae209ffe6cb383',
+      '49d3c5c4c26151cc354636654b31c8cdd0af171ab7acd9c5f0c4222d9755e296',
+      '4f1c0897494b543d5bbd9a3494006346ea06fc3b1c9597cff5629d5b85846c35',
+      '526c7cd1bc9d9ad3190007bcc3e46483b09e4886c91939efe510a6b595da3a76',
+      '539ee1170e9663b9956ad23013af4a73cfc6e75569508c7b5257247e6e3625d0',
+      '5665f6ed6936b7cdc4bfaf37a0ccc9050f2f02e87bbd6d0ac7657bcbea02acf8',
+      '5d0305dac98fa4707a50c0053909fd1c1bf9480ef043748f0bbcd450efbf7235',
+      '6639d205a589f1b7c06bdf237fe0c878ae8c33f5c88148562a1372f6f36fdc99',
+      '6d40d476955d971fe5eb1c82b734b81a79dc7f91cf5101274d7cd6ed4cd8afbe',
+      '8b33a297ed11c21d899bd05a737af60f851875aa5ee1458971f1373655aa64d4',
+      '8dcc24b810c4c2edb70de1bb75697222cf5fe25425e9fc2d55ea73e9e3fc2f3a',
+      '906aa5310feabffe87ccc75d5a9e46ffbd579fbd1505168027324dd9221d86ac',
+      '933f463e1a3bae946f3596dbf7d323493e634e389168cdb58416df3a101fb98d',
+      '94cf7ed700cb255b06ad973bde705e58ea940c42f950e620e7278dce3477e98f',
+      '97ddbd47b030990b8f271efc6f2dc871b6ba85d3e94c642e1da7637ade998992',
+      'a8601921c1ae8e23d2b57ba52207238b5a8817a502dfc826b3bb121b369b7e02',
+      'aa724827b955bad0587548d052fa99dce8733004add919b8446008bd7b541e37',
+      'afc0e1854829aca6bea1102bafd014a39961839216dbd5b7a720699040471bc0',
+      'b6c88fa396d233f59e7cd2313ff4df9c39996fb0babfaf62713d98e0b16e4f99',
+      'b9d1693cb82beb2c6bb445bcdf2e3768848d1ba6c0dec79a6d2894fdaba41558',
+      'c14811a623eb4052564db1381ffff1c97ec8486728b477a71d95bd8861a1e024',
+      'c70910bfd56136aef9289e5aaaa12a4d046ff730def000bba6bc09fdbb122c56',
+      'd2cf0aff5bc0f667f76d15612eec38ece5c12332995ba3863737dc7758f3f236',
+      'd9c8ddfdfaff7082998f3838b423e0467d77c46f7dbbecac0d1977cd412300f0',
+      'da9702dc9113dae2a0805b13f69c4a4a9e7d847715eaf1d1b3068de5d54c32c8',
+      'dae5c9921bcda135ab05b0a06be20f7e2bff9586eb7a8d65774a5dbf1c96d1e0',
+      'e79365ddc292c49f6962f611ef5fdd575084b99829c0d2c0dc5d8074fbab0ba5',
+      'e811365d4c23bc48f3ff4f51bc62f6967475333c094e89536f5fe498c65c867f',
+      'f0337256e4d446aa85cd1371454f7a04faf8da99066b2e7e07022f40b8316e31',
+      'fa61d4fcc23285d2352c4514e2133675da1671045013b041df71c9e655d3f458',
+      'feb1e6bc68f83fdd26ddfb79dc82db89c702a15d04ff8e92fc4df0542a2f717b',
+      'fee13f1816dc8f0e1e72d99fb6dbf6045aed096b1f817d4e1819361719d3a101'
+    ];
+    const LEGACY = {};
+    const CLOSE_DELAY_MS = 800;
+    const HINT_KEY = 'gl_hint';
+    const SILENT_ERRORS = ['interaction_required', 'login_required', 'account_selection_required', 'consent_required'];
+    const $ = id => document.getElementById(id);
+
+    /** 狀態標示：✓ 成功、! 未完成、i 說明（不只靠顏色） */
+    function mark(kind) {
+      const m = { ok: '✓', err: '!', info: 'i' }[kind] || '!';
+      $('icon').innerHTML = '<span class="mark ' + kind + '" aria-hidden="true">' + m + '</span>';
+    }
+    function show(ok, title, msg) {
+      mark(ok ? 'ok' : 'err');
+      $('title').textContent = title;
+      $('title').className = ok ? 'ok' : 'err';
+      $('msg').textContent = msg;
+    }
+    function setName(name) {
+      const n = String(name || '').replace(/[\u0000-\u001f]/g, '').slice(0, 60);
+      if (!n) return;
+      const disp = /^欣食旅/.test(n) ? n : '欣食旅 ' + n;
+      $('sys').textContent = disp;
+      document.title = disp + ' - 登入中';
+    }
+
+    async function sha256Hex(s) {
+      const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+      return Array.from(new Uint8Array(d), b => ('0' + b.toString(16)).slice(-2)).join('');
+    }
+
+    /**
+     * 解析登入請求。
+     * 新格式(四段)：部署 ID 與頁面來源代碼的指紋必須在清單內，網址與頁面來源由本頁依固定格式組出。
+     * 舊格式(兩段)：只在過渡期查 LEGACY，全部系統升級後 LEGACY 為空。
+     */
+    async function parseState(state) {
+      const parts = String(state || '').split('.');
+      if (parts.length === 4) {
+        const id = parts[0].toLowerCase(), nonce = parts[1], dep = parts[2], tok = parts[3];
+        if (!/^[a-z0-9-]{2,20}$/.test(id) || !/^[A-Za-z0-9_-]{20,120}$/.test(dep) || !/^[a-z0-9]{10,80}$/.test(tok)) return null;
+        let fp = '';
+        try { fp = await sha256Hex(dep + '|' + tok); } catch (e) { return null; }
+        if (!/^[a-f0-9]{64}$/.test(fp) || ALLOW.indexOf(fp) < 0) return null;
+        return {
+          id: id, name: '', v2: true,
+          url: 'https://script.google.com/a/macros/gonna.online/s/' + dep + '/exec',
+          origin: 'https://n-' + tok + '-0lu-script.googleusercontent.com',
+          nonce: /^[a-f0-9]{64}$/.test(nonce) ? nonce : ''
+        };
+      }
+      if (parts.length !== 2) return null;
+      const id = parts[0].toLowerCase();
+      if (!/^[a-z0-9-]{2,20}$/.test(id) || !Object.prototype.hasOwnProperty.call(LEGACY, id)) return null;
+      const sys = LEGACY[id];
+      if (!sys || !/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/.test(sys.url)) return null;
+      const origin = /^https:\/\/n-[a-z0-9]+-0lu-script\.googleusercontent\.com$/.test(String(sys.origin || '')) ? sys.origin : '';
+      return { id: id, name: sys.name || '', v2: false, url: sys.url, origin: origin, nonce: /^[a-f0-9]{64}$/.test(parts[1]) ? parts[1] : '' };
+    }
+
+    /**
+     * 把登入領取碼交給原視窗(只限該系統的頁面來源)，等原視窗完成登入後回覆
+     * 回傳 true＝原視窗已完成登入；false＝沒有原視窗、來源不符或逾時(改由本分頁帶領取碼進入系統)
+     */
+    function handToOpener(target, claim) {
+      return new Promise(resolve => {
+        let op = null;
+        try { op = window.opener; } catch (e) { op = null; }
+        if (!target.origin || !op) { resolve(false); return; }
+        let done = false;
+        let timer = null;
+        function onMsg(ev) {
+          if (ev.origin !== target.origin || ev.source !== op) return;
+          const d = ev.data || {};
+          if (d.type !== 'gl-claim-ack' || d.nonce !== target.nonce) return;
+          end(d.ok === true);
+        }
+        function end(v) { if (done) return; done = true; clearTimeout(timer); window.removeEventListener('message', onMsg); resolve(v); }
+        timer = setTimeout(() => end(false), 10000);
+        window.addEventListener('message', onMsg);
+        try { op.postMessage({ type: 'gl-claim', sys: target.id, nonce: target.nonce, claim: claim }, target.origin); } catch (e) { end(false); }
+      });
+    }
+
+    /** 完成後：嘗試關閉本分頁；無法關閉時提示切回原本的系統分頁 */
+    function finish(target, ok) {
+      const back = target.url + (target.nonce ? '?ln=' + target.nonce : '');
+      $('btnBack').href = back;
+      $('btnClose').onclick = ev => { ev.preventDefault(); try { window.close(); } catch (e) {} setTimeout(hint, 300); };
+      function hint() {
+        if (window.closed) return;
+        $('msg').textContent = (ok ? '登入完成！' : '') + '請切換回原本的系統分頁，系統會自動處理。\n（手機可從分頁切換按鈕回到原分頁）';
+        $('btns').style.display = 'flex';
+        $('note').style.display = 'block';
+      }
+      setTimeout(() => { try { window.close(); } catch (e) {} setTimeout(hint, 400); }, CLOSE_DELAY_MS);
+    }
+
+    /** 記住這次登入的帳號，下次登入請 Google 直接通過(只存在這台瀏覽器) */
+    function rememberHint(email) {
+      const e = String(email || '').trim().toLowerCase();
+      if (e.length > 254 || !/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(e)) return;
+      try { localStorage.setItem(HINT_KEY, e); } catch (x) { /* 無法儲存時下次顯示帳號選擇畫面 */ }
+    }
+    function hasHint() { try { return !!localStorage.getItem(HINT_KEY); } catch (x) { return false; } }
+    function forgetHint() { try { localStorage.removeItem(HINT_KEY); } catch (x) { /* ignore */ } }
+
+    async function main() {
+      const q = new URLSearchParams(location.search);
+      const h = new URLSearchParams(location.hash.replace(/^#/, ''));
+      const code = q.get('code') || h.get('code') || '';
+      const state = q.get('state') || h.get('state') || '';
+      const error = q.get('error') || h.get('error') || '';
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+
+      if (!state || (!code && !error)) {
+        show(false, '無效的登入請求', '請回到系統頁面重新按「使用 Google 帳號登入」。');
+        return;
+      }
+      const target = await parseState(state);
+      if (!target) {
+        show(false, '無法識別的系統', '此登入請求無法識別，請回到系統頁面重新整理後再登入；仍無法登入請聯絡系統管理者。');
+        return;
+      }
+      setName(target.name);
+      $('btnBack').href = target.url;
+
+      // Google 無法直接通過(未登入、需要選帳號或同意)：改顯示帳號選擇畫面，登入請求仍有效。
+      // 其他錯誤(使用者取消除外)且這台瀏覽器記有上次帳號時，也改走帳號選擇一次；忘記帳號後不會再重試，不會循環。
+      if (target.v2 && !code && (SILENT_ERRORS.indexOf(error) >= 0 || (error && error !== 'access_denied' && hasHint()))) {
+        forgetHint();
+        location.replace('go.html#s=' + encodeURIComponent(state) + '&i=1');
+        return;
+      }
+
+      const body = JSON.stringify({ code: code, state: state, error: error });
+      try {
+        const res = await fetch(target.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: body,
+          credentials: 'omit',
+          redirect: 'follow'
+        });
+        const txt = await res.text();
+        let data = null;
+        try { data = JSON.parse(txt); } catch (x) { data = null; }
+        if (!data || typeof data !== 'object') {
+          show(false, '系統沒有正確回應', '系統未回傳登入結果（HTTP ' + res.status + '）。\n請聯絡系統管理者確認系統已更新並開放使用。');
+          $('note').style.display = 'block';
+          return;
+        }
+        if (typeof data.name === 'string') setName(data.name);
+        if (data.success === true && typeof data.hint === 'string') rememberHint(data.hint);
+        // 系統回傳登入領取碼：只交給完成 Google 登入的這個瀏覽器
+        if (/^[a-f0-9]{64}$/.test(String(data.claim || '')) && target.nonce) {
+          show(true, data.success ? '登入成功' : '登入未完成', data.success ? '正在回到原視窗...' : '正在返回系統查看說明...');
+          if (await handToOpener(target, data.claim)) {
+            show(true, '登入成功', '已在原視窗完成登入，本分頁將自動關閉。');
+            finish(target, true);
+            return;
+          }
+          location.replace(target.url + '?ln=' + target.nonce + '&lc=' + data.claim);
+          return;
+        }
+        if (data.success) show(true, '登入成功', '正在返回系統...');
+        else show(false, '登入未完成', (data.message || '登入失敗') + '\n請切換回原本的系統分頁查看說明。');
+        finish(target, !!data.success);
+      } catch (e) {
+        try {
+          await fetch(target.url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, credentials: 'omit' });
+          show(false, '已送出驗證', '連線不穩定，已改用備援方式送出。\n請切回原本的系統分頁確認是否已登入；若仍未登入，請重新按「使用 Google 帳號登入」。');
+          mark('info');
+          finish(target, false);
+        } catch (e2) {
+          show(false, '連線失敗', '無法連線到系統，請檢查網路後回到系統重新登入。');
+          $('note').style.display = 'block';
+        }
+      }
+    }
+    main();
+  </script>
+</body>
+</html>
