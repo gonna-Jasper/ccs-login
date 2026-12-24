@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
   <title>Google 登入中</title>
-  <!-- 共用 Google 登入接收頁 v5.3：登入請求以指紋清單驗證後轉交，本頁不含系統網址、密碼或金鑰。 -->
+  <!-- 共用 Google 登入接收頁 v5.4：登入請求以指紋清單驗證後轉交，本頁不含系統網址、密碼或金鑰。 -->
   <style>
     :root{color-scheme:light;--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#3a3936;--muted:#55534e;--border:rgba(11,11,11,.10);
       --accent:#2470cc;--accent-fill:#2470cc;--accent-ink:#ffffff;--good:#0ca30c;--good-ink:#006300;--warn:#fab219;--crit:#d03b3b;--crit-ink:#d03b3b;
@@ -111,6 +111,7 @@
     const LEGACY = {};
     const CLOSE_DELAY_MS = 800;
     const HINT_KEY = 'gl_hint';
+    const DIRECT_KEY = 'gl_direct';
     const SILENT_ERRORS = ['interaction_required', 'login_required', 'account_selection_required', 'consent_required'];
     const $ = id => document.getElementById(id);
 
@@ -222,6 +223,17 @@
     function hasHint() { try { return !!localStorage.getItem(HINT_KEY); } catch (x) { return false; } }
     function forgetHint() { try { localStorage.removeItem(HINT_KEY); } catch (x) { /* ignore */ } }
 
+    /** [v5.4] 中繼頁有沒有記下「這次登入在同一個分頁走完」(從帳號中心打開、同頁登入)：沒有原視窗可以交還，直接帶回系統 */
+    function isDirect(target) { try { return !!target.nonce && sessionStorage.getItem(DIRECT_KEY) === target.nonce; } catch (x) { return false; } }
+    /** [v5.4] 同一個分頁的登入沒有完成：不關閉分頁，也不請使用者切回別的分頁，改給一個回到系統的按鈕 */
+    function directFail(target, title, msg, ln) {
+      show(false, title, msg + '\n請按「回到系統」重新登入。');
+      $('btnClose').textContent = '回到系統';
+      $('btnClose').href = target.url + (ln ? '?ln=' + target.nonce : ''); // 系統已記下這次失敗的原因時才帶登入請求回去顯示
+      $('btns').style.display = 'flex';
+      $('note').style.display = 'none';
+    }
+
     async function main() {
       const q = new URLSearchParams(location.search);
       const h = new URLSearchParams(location.hash.replace(/^#/, ''));
@@ -250,6 +262,7 @@
         return;
       }
 
+      const direct = isDirect(target); // [v5.4]
       const body = JSON.stringify({ code: code, state: state, error: error });
       try {
         const res = await fetch(target.url, {
@@ -263,6 +276,7 @@
         let data = null;
         try { data = JSON.parse(txt); } catch (x) { data = null; }
         if (!data || typeof data !== 'object') {
+          if (direct) { directFail(target, '系統沒有正確回應', '系統未回傳登入結果（HTTP ' + res.status + '）。若一直發生，請聯絡系統管理者。'); return; }
           show(false, '系統沒有正確回應', '系統未回傳登入結果（HTTP ' + res.status + '）。\n請聯絡系統管理者確認系統已更新並開放使用。');
           $('note').style.display = 'block';
           return;
@@ -271,8 +285,8 @@
         if (data.success === true && typeof data.hint === 'string') rememberHint(data.hint);
         // 系統回傳登入領取碼：只交給完成 Google 登入的這個瀏覽器
         if (/^[a-f0-9]{64}$/.test(String(data.claim || '')) && target.nonce) {
-          show(true, data.success ? '登入成功' : '登入未完成', data.success ? '正在回到原視窗...' : '正在返回系統查看說明...');
-          if (await handToOpener(target, data.claim)) {
+          show(true, data.success ? '登入成功' : '登入未完成', data.success ? (direct ? '正在進入系統...' : '正在回到原視窗...') : '正在返回系統查看說明...');
+          if (!direct && await handToOpener(target, data.claim)) {
             show(true, '登入成功', '已在原視窗完成登入，本分頁將自動關閉。');
             finish(target, true);
             return;
@@ -280,10 +294,12 @@
           location.replace(target.url + '?ln=' + target.nonce + '&lc=' + data.claim);
           return;
         }
+        if (direct) { directFail(target, '登入未完成', data.message || '登入失敗', true); return; }
         if (data.success) show(true, '登入成功', '正在返回系統...');
         else show(false, '登入未完成', (data.message || '登入失敗') + '\n請切換回原本的系統分頁查看說明。');
         finish(target, !!data.success);
       } catch (e) {
+        if (direct) { directFail(target, '連線失敗', '無法連線到系統，請檢查網路。'); return; } // 不重送：使用者就在這個分頁，重新登入比較清楚
         try {
           await fetch(target.url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, credentials: 'omit' });
           show(false, '已送出驗證', '連線不穩定，已改用備援方式送出。\n請切回原本的系統分頁確認是否已登入；若仍未登入，請重新按「使用 Google 帳號登入」。');

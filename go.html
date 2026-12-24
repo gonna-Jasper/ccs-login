@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <title>欣食旅 系統登入</title>
-  <!-- 登入中繼頁 v1.0：把登入請求交給 Google。這台瀏覽器登入過時，帶上上次的帳號請 Google 直接通過；本頁不含任何系統網址、密碼或金鑰。 -->
+  <!-- 登入中繼頁 v1.1：把登入請求交給 Google。這台瀏覽器登入過時，帶上上次的帳號請 Google 直接通過；本頁不含任何系統網址、密碼或金鑰。 -->
   <style>
     :root{color-scheme:light;--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#3a3936;--border:rgba(11,11,11,.10);--accent:#2470cc;--crit-ink:#d03b3b;--brand:#f42435}
     @media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--ink-2:#c3c2b7;--border:rgba(255,255,255,.10);--accent:#3987e5;--crit-ink:#e46262}}
@@ -34,20 +34,29 @@
       var CLIENT_ID = '990560198562-ec1kh3v3390oml2pm0me84vbm6avs3b7.apps.googleusercontent.com';
       var CALLBACK = 'https://login.gonna.online/callback.html';
       var HINT_KEY = 'gl_hint';
+      var DIRECT_KEY = 'gl_direct';
       function fail(text) {
         var m = document.getElementById('msg');
         m.className = 'err';
         m.textContent = text;
       }
+      function sameUser(text, want) {
+        return Promise.resolve().then(function () { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)); }).then(function (d) {
+          return Array.from(new Uint8Array(d), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('') === want;
+        });
+      }
       var h = new URLSearchParams(location.hash.replace(/^#/, ''));
       var state = h.get('s') || '';
       var interactive = h.get('i') === '1';
+      var who = h.get('h');
       try { history.replaceState(null, '', location.pathname); } catch (e) {}
       /* 登入請求格式：系統代碼.登入請求.部署ID.頁面來源代碼（內容由接收頁以指紋清單驗證） */
       if (!/^[a-z0-9-]{2,20}\.[a-f0-9]{64}\.[A-Za-z0-9_-]{20,120}\.[a-z0-9]{10,80}$/.test(state)) {
         fail('無效的登入請求，請回到系統頁面重新整理後再登入。');
         return;
       }
+      /* [v1.1] d=1：這次登入在同一個分頁走完，接收頁要直接帶回系統（只記這一次的登入請求，存在這個分頁；存不了時接收頁照一般流程處理） */
+      if (h.get('d') === '1') { try { sessionStorage.setItem(DIRECT_KEY, state.split('.')[1]); } catch (e) {} }
       var hint = '';
       try { hint = String(localStorage.getItem(HINT_KEY) || ''); } catch (e) { hint = ''; }
       if (hint.length > 254 || !/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(hint)) hint = '';
@@ -59,10 +68,15 @@
         state: state,
         access_type: 'online'
       };
-      if (!interactive && hint) { q.prompt = 'none'; q.login_hint = hint; } /* 上次的帳號仍登入 Google 時直接通過；不行時接收頁會改用帳號選擇畫面 */
-      else q.prompt = 'select_account';
-      var url = 'https://accounts.google.com/o/oauth2/v2/auth?' + Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&');
-      location.replace(url);
+      function leave(silent) {
+        if (silent) { q.prompt = 'none'; q.login_hint = hint; } /* 上次的帳號仍登入 Google 時直接通過；不行時接收頁會改用帳號選擇畫面 */
+        else q.prompt = 'select_account';
+        var url = 'https://accounts.google.com/o/oauth2/v2/auth?' + Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&');
+        location.replace(url);
+      }
+      /* [v1.1] h：從帳號中心打開時，那裡的登入者的雜湊(SHA-256(登入請求|Email))。和這台瀏覽器上次的帳號不是同一個人，或核對不了時，請使用者自己選帳號 */
+      if (interactive || !hint || who === null) { leave(!interactive && !!hint); return; }
+      sameUser(state.split('.')[1] + '|' + hint, who).then(leave, function () { leave(false); });
     })();
   </script>
 </body>
