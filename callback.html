@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
   <title>Google 登入中</title>
-  <!-- 共用 Google 登入接收頁 v5.2：登入請求以指紋清單驗證後轉交，本頁不含系統網址、密碼或金鑰。 -->
+  <!-- 共用 Google 登入接收頁 v5.3：登入請求以指紋清單驗證後轉交，本頁不含系統網址、密碼或金鑰。 -->
   <style>
     :root{color-scheme:light;--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#3a3936;--muted:#55534e;--border:rgba(11,11,11,.10);
       --accent:#2470cc;--accent-fill:#2470cc;--accent-ink:#ffffff;--good:#0ca30c;--good-ink:#006300;--warn:#fab219;--crit:#d03b3b;--crit-ink:#d03b3b;
@@ -167,6 +167,12 @@
       return { id: id, name: sys.name || '', v2: false, url: sys.url, origin: origin, nonce: /^[a-f0-9]{64}$/.test(parts[1]) ? parts[1] : '' };
     }
 
+    /** [v5.3] 該系統頁面可能的來源：編號(-0lu-、-1lu-…)依瀏覽器登入的 Google 帳號而不同，代碼必須完全相同 */
+    function originsOf(origin) {
+      const m = String(origin || '').match(/^(https:\/\/n-[a-z0-9]+-)0(lu-script\.googleusercontent\.com)$/);
+      return m ? Array.from({ length: 10 }, (_, i) => m[1] + i + m[2]) : [];
+    }
+
     /**
      * 把登入領取碼交給原視窗(只限該系統的頁面來源)，等原視窗完成登入後回覆
      * 回傳 true＝原視窗已完成登入；false＝沒有原視窗、來源不符或逾時(改由本分頁帶領取碼進入系統)
@@ -175,11 +181,12 @@
       return new Promise(resolve => {
         let op = null;
         try { op = window.opener; } catch (e) { op = null; }
-        if (!target.origin || !op) { resolve(false); return; }
+        const origins = originsOf(target.origin);
+        if (!origins.length || !op) { resolve(false); return; }
         let done = false;
         let timer = null;
         function onMsg(ev) {
-          if (ev.origin !== target.origin || ev.source !== op) return;
+          if (origins.indexOf(ev.origin) < 0 || ev.source !== op) return;
           const d = ev.data || {};
           if (d.type !== 'gl-claim-ack' || d.nonce !== target.nonce) return;
           end(d.ok === true);
@@ -187,7 +194,8 @@
         function end(v) { if (done) return; done = true; clearTimeout(timer); window.removeEventListener('message', onMsg); resolve(v); }
         timer = setTimeout(() => end(false), 10000);
         window.addEventListener('message', onMsg);
-        try { op.postMessage({ type: 'gl-claim', sys: target.id, nonce: target.nonce, claim: claim }, target.origin); } catch (e) { end(false); }
+        /* 只有來源相符的那一個會收到，其餘由瀏覽器丟棄 */
+        try { origins.forEach(o => op.postMessage({ type: 'gl-claim', sys: target.id, nonce: target.nonce, claim: claim }, o)); } catch (e) { end(false); }
       });
     }
 
@@ -228,7 +236,7 @@
       }
       const target = await parseState(state);
       if (!target) {
-        show(false, '無法識別的系統', '此登入請求無法識別，請回到系統頁面重新整理後再登入；仍無法登入請聯絡系統管理者。');
+        show(false, '無法識別的系統', '此登入請求無法識別，請回到系統頁面重新整理後再登入；仍無法登入請聯絡系統管理者。\n（代碼 ' + (state.split('.').length === 4 ? 'A2' : 'A1') + '）');
         return;
       }
       setName(target.name);
