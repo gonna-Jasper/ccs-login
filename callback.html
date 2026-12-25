@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
   <title>Google 登入中</title>
-  <!-- 共用 Google 登入接收頁 v5.5：登入請求以指紋清單驗證後轉交，本頁不含系統網址、密碼或金鑰。 -->
+  <!-- 共用 Google 登入接收頁 v5.6：登入請求以指紋清單驗證後轉交，本頁不含系統網址、密碼或金鑰。 -->
   <style>
     :root{color-scheme:light;--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#3a3936;--muted:#55534e;--border:rgba(11,11,11,.10);
       --accent:#2470cc;--accent-fill:#2470cc;--accent-ink:#ffffff;--good:#0ca30c;--good-ink:#006300;--warn:#fab219;--crit:#d03b3b;--crit-ink:#d03b3b;
@@ -237,6 +237,17 @@
       $('note').style.display = 'none';
     }
 
+    /**
+     * 新分頁登入沒有完成時，告訴原本的系統視窗是哪一種失敗(只有代碼)，由系統頁記下來。
+     * target 有值時只送給該系統的頁面來源；認不出是哪個系統時只能送給打開本分頁的視窗，所以內容不可以有登入請求或任何識別
+     */
+    function tellFail(target, code) {
+      let op = null;
+      try { op = window.opener; } catch (e) { op = null; }
+      if (!op) return;
+      try { (target ? originsOf(target.origin) : ['*']).forEach(o => op.postMessage({ type: 'gl-cb-fail', v: 1, code: code }, o)); } catch (e) { /* 原視窗已關閉 */ }
+    }
+
     async function main() {
       const q = new URLSearchParams(location.search);
       const h = new URLSearchParams(location.hash.replace(/^#/, ''));
@@ -251,6 +262,8 @@
       }
       const target = await parseState(state);
       if (!target) {
+        const parts = state.split('.');
+        if (!isDirect({ nonce: parts[1] })) tellFail(null, parts.length === 4 ? 'CB_A2' : 'CB_A1');
         show(false, '無法識別的系統', '此登入請求無法識別，請回到系統頁面重新整理後再登入；仍無法登入請聯絡系統管理者。\n（代碼 ' + (state.split('.').length === 4 ? 'A2' : 'A1') + '）');
         return;
       }
@@ -280,6 +293,7 @@
         try { data = JSON.parse(txt); } catch (x) { data = null; }
         if (!data || typeof data !== 'object') {
           if (direct) { directFail(target, '系統沒有正確回應', '系統未回傳登入結果（HTTP ' + res.status + '）。若一直發生，請聯絡系統管理者。'); return; }
+          tellFail(target, 'CB_HTTP');
           show(false, '系統沒有正確回應', '系統未回傳登入結果（HTTP ' + res.status + '）。\n請聯絡系統管理者確認系統已更新並開放使用。');
           $('note').style.display = 'block';
           return;
@@ -307,8 +321,10 @@
           await fetch(target.url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, credentials: 'omit' });
           show(false, '已送出驗證', '連線不穩定，已改用備援方式送出。\n請切回原本的系統分頁確認是否已登入；若仍未登入，請重新按「使用 Google 帳號登入」。');
           mark('info');
+          tellFail(target, 'CB_NET'); // 系統其實有收到的話，登入請求已經用掉，系統不會採用這個回報
           finish(target, false);
         } catch (e2) {
+          tellFail(target, 'CB_NET');
           show(false, '連線失敗', '無法連線到系統，請檢查網路後回到系統重新登入。');
           $('note').style.display = 'block';
         }
